@@ -9,7 +9,7 @@ import { TEXT_FIELDS, normalizeAliases } from '../../../lib/metafieldKeys';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Metafield check', robots: { index: false, follow: false } };
 
-const TYPES = ['product_page_content', 'brand_reel', 'fragrance_note', 'comparison_banner', 'comparison_row', 'discount_offer', 'product_review', 'blog_comment', 'home_tile', 'mega_menu_feature'];
+const TYPES = ['product_page_content', 'brand_reel', 'fragrance_note', 'comparison_banner', 'comparison_row', 'discount_offer', 'customer_review', 'blog_comment', 'home_tile', 'mega_menu_feature'];
 
 export default async function DebugMetafields({ searchParams }) {
   if (process.env.NODE_ENV === 'production' && process.env.ENABLE_DEBUG_PAGES !== '1') notFound();

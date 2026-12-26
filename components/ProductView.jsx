@@ -9,7 +9,7 @@ import ShareMenu from './ShareMenu';
 import ReviewForm from './ReviewForm';
 import ScrollProgress from './ScrollProgress';
 import { ease, reveal, stagger, vp } from '../lib/motion';
-import { DELIVERY, TRUST, DIFFERENT, ABOUT_PRODUCTS, DEFAULT_HOW_TO_USE, SHIPPING_OFFER, COMPARISON } from '../lib/brandContent';
+import { DELIVERY, TRUST, DIFFERENT, ABOUT_PRODUCTS, DEFAULT_HOW_TO_USE, SHIPPING_OFFER, COMPARISON, FREE_SHIPPING_ABOVE } from '../lib/brandContent';
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 const money = (n) => `\u20B9${inr.format(Math.round(n))}`;
@@ -895,6 +895,9 @@ export default function ProductView({ data, offers = [], recommendations = [], f
   const off = compareAt ? Math.round(((compareAt - price) / compareAt) * 100) : 0;
   const soldOut = !variant || !variant.available;
   const images = data.images;
+  const saving = compareAt ? compareAt - price : 0;
+  const toFreeShip = FREE_SHIPPING_ABOVE - price * qty; // this selection only, not the whole cart
+  const highlights = data.keyBenefits.split('\n').map((l) => l.replace(/^[-\u2022*\s]+/, '').trim()).filter(Boolean).slice(0, 3);
   const label = data.hasOptions && variant && variant.title !== 'Default Title' ? `${data.title} (${variant.title})` : data.title;
 
   const pick = (v) => {
@@ -983,6 +986,15 @@ export default function ProductView({ data, offers = [], recommendations = [], f
                 {compareAt && <s className="text-lg text-[#15091C]/40">{money(compareAt)}</s>}
                 {off > 0 && <span className="text-[10px] uppercase tracking-[0.24em] bg-[#C8A97E]/20 text-[#6d5530] px-3 py-1.5">{off}% off</span>}
               </motion.div>
+              {saving > 0 && <motion.p variants={reveal} className="mt-2 text-[13px] text-[#2f7d4f]">You save {money(saving)}</motion.p>}
+
+              {highlights.length > 0 && (
+                <motion.ul variants={reveal} className="mt-5 space-y-2">
+                  {highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-2.5 text-[13.5px] text-[#15091C]/80 leading-[1.6]"><CheckIcon />{h}</li>
+                  ))}
+                </motion.ul>
+              )}
 
               {data.hasOptions && (
                 <motion.div variants={reveal} className="mt-6">
@@ -997,8 +1009,6 @@ export default function ProductView({ data, offers = [], recommendations = [], f
                   </div>
                 </motion.div>
               )}
-
-              <motion.div variants={reveal}><DeliveryChecker /></motion.div>
 
               <motion.div variants={reveal} ref={addRef} className="mt-5 flex items-stretch gap-3">
                 <button type="button" onClick={add} disabled={soldOut}
@@ -1022,6 +1032,14 @@ export default function ProductView({ data, offers = [], recommendations = [], f
                 </button>
                 {buyErr && <p role="alert" className="text-[12px] text-[#a4452c] mt-2">{buyErr}</p>}
               </motion.div>
+
+              {!soldOut && (
+                <motion.p variants={reveal} className="mt-3 text-center text-[12.5px] text-[#15091C]/70" aria-live="polite">
+                  {toFreeShip < 0 ? 'This order ships free' : `Add ${money(toFreeShip + 1)} more for free shipping`}
+                </motion.p>
+              )}
+
+              <motion.div variants={reveal}><DeliveryChecker /></motion.div>
 
               <motion.ul variants={reveal} className="mt-5 grid grid-cols-3 gap-2.5">
                 {TRUST.map((t) => (
@@ -1095,13 +1113,18 @@ export default function ProductView({ data, offers = [], recommendations = [], f
           <motion.div initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} transition={{ duration: 0.5, ease }}
             className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[#F9F7FA]/95 backdrop-blur-xl border-t border-[#15091C]/10 px-4 pt-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
             <div className="flex items-center gap-4">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="font-serif text-lg leading-tight truncate">{data.title}</p>
                 <p className="text-[12px] tracking-[0.14em] text-[#15091C]/70">{money(price)}</p>
               </div>
-              <button type="button" onClick={add} disabled={soldOut} className="ml-auto bg-[#15091C] text-white text-[11px] uppercase tracking-[0.3em] px-8 py-4 disabled:opacity-50">
+              <button type="button" onClick={add} disabled={soldOut} className="shrink-0 border border-[#15091C] text-[#15091C] text-[10px] uppercase tracking-[0.18em] px-3 py-4 disabled:opacity-50">
                 {soldOut ? 'Sold out' : 'Add to cart'}
               </button>
+              {!soldOut && (
+                <button type="button" onClick={buyNow} disabled={buying} className="shrink-0 bg-[#15091C] border border-[#15091C] text-white text-[10px] uppercase tracking-[0.18em] px-4 py-4 disabled:opacity-50">
+                  {buying ? 'Wait' : 'Buy now'}
+                </button>
+              )}
             </div>
           </motion.div>
         )}
